@@ -231,6 +231,7 @@ const env = {
     /** e.g. `Madeirense <no-reply@madeirense.co.ao>` — the domain must match the SMTP account / SPF / DKIM. */
     MAIL_FROM: which(process.env.MAIL_FROM, 'Madeirense <no-reply@localhost>') as string,
     MAIL_REPLY_TO: (process.env.MAIL_REPLY_TO ?? ''),
+    MAIL_TEST_RECIPIENT: (process.env.MAIL_TEST_RECIPIENT ?? ''),
     /** Outside production, every e-mail is redirected to this address (leave empty to keep real recipients). */
     MAIL_DEV_REDIRECT_TO: (process.env.MAIL_DEV_REDIRECT_TO ?? ''),
     /** Absolute URL of the logo used in e-mail headers (e-mail clients can't load relative/inline SVG logos reliably — use a PNG). */

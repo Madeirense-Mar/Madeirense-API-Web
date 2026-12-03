@@ -307,7 +307,7 @@ router.post('/emails/test', requireManager as any, async (req: IManagementReques
         const rendered = renderEmailSample(name, { unsubscribe_url: '#' });
 
         const result = await sendMailNow({
-            to: req.manager!.email,
+            to: env.MAIL_TEST_RECIPIENT ?? req.manager!.email,
             subject: `[TEST] ${rendered.subject}`,
             html: rendered.html,
             text: rendered.text,

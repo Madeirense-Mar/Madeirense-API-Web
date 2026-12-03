@@ -2,6 +2,8 @@ import {
     API$Enumerators
 } from '@Madeirense/shared';
 
+import env from 'env';
+
 import type { apiKeyListItemType } from '../services/apiKeys';
 import type { emailTemplateMetaType } from '../services/emailTemplates';
 import type { managementUserType } from './session';
@@ -364,7 +366,7 @@ export const emailsView = ({
 <div class="card grid">
   <div><label>Transport</label>${h(smtp)}</div>
   <div><label>Queue</label>${stats.queued} queued · ${stats.sending} sending · ${stats.waitingRetry} waiting to retry</div>
-  <div><label>Test recipient</label>${h(manager.email)}</div>
+  <div><label>Test recipient</label>${h(env.MAIL_TEST_RECIPIENT ?? manager.email)}</div>
 </div>
 <div class="card">
   <div class="table-wrap"><table>
