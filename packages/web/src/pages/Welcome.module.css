@@ -1,0 +1,182 @@
+/*#region Page ------------------------------------------------------ */
+.page {
+    --main-padding-y: 0px;
+
+    gap: var(--page-gap, var(--gap-xl));
+}
+
+.page>section {
+    --section-background-color: transparent;
+}
+
+/*#region Page section definitions*/
+.login>.section,
+.signup>.section {
+    @apply justify-start;
+}
+
+.login>section>header,
+.signup>section>header {
+    width: 100%;
+}
+
+.login>section>header *,
+.signup>section>header * {
+    width: inherit;
+
+    text-align: center;
+}
+
+.login>section>form:first-of-type,
+.signup>section>form:first-of-type {
+    @apply my-auto;
+}
+
+/*#endregion*/
+
+/*#region Version: Login*/
+.login>section>form>a {
+    display: block;
+
+    width: 100%;
+
+    text-align: center;
+}
+
+/*#endregion*/
+
+/*#region Version: Sign-up*/
+.signup {}
+
+/*#endregion*/
+
+/*#region Version: Forgot*/
+.forgot>.section {
+    @apply justify-center;
+}
+
+/*#endregion*/
+
+/*#endregion*/
+
+/*#region Content --------------------------------------------------- */
+
+/*#region Panel*/
+.panel {
+    --section-border-color: var(--base-border-color);
+    --section-padding: 0px;
+
+    display: var(--panel-display, none);
+
+    grid-area: panel;
+}
+
+/*#endregion*/
+
+/*#region Section*/
+.section {
+    @apply flex flex-col items-center;
+
+    grid-area: section;
+    gap: var(--gap-l);
+}
+
+.section>form:first-of-type {
+    @apply flex flex-col justify-start items-start;
+
+    width: 100%;
+
+    gap: var(--gap-m);
+}
+
+.section>form:first-of-type>fieldset {
+    --fieldset-background-color: transparent;
+    --fieldset-border-radius: 0px;
+    --fieldset-padding: 0px;
+
+    @apply w-full flex flex-col justify-start items-start;
+
+    gap: var(--gap-l);
+}
+
+.section>form:first-of-type>fieldset>label {
+    @apply flex flex-col justify-start items-start;
+
+    width: inherit;
+}
+
+.section>form:first-of-type>fieldset>label>span {
+    font-weight: 800;
+}
+
+.section>form:first-of-type>fieldset>input,
+.section>form:first-of-type>fieldset>label>input {
+    width: inherit;
+}
+
+/*#endregion*/
+
+/*#region Message*/
+.message {
+    text-align: center;
+}
+
+/*#endregion*/
+
+/*#region OAuth*/
+.oauth {
+    --padding: var(--padding-m);
+
+    --form-padding-x: var(--padding);
+    --form-padding-y: var(--padding);
+}
+
+/*#endregion*/
+
+/*#endregion*/
+
+/*#region Media ----------------------------------------------------- */
+@media only screen and (min-width: 344px) {}
+
+@media only screen and (min-width: 428px) {}
+
+@media only screen and (max-width: 768px) {
+    .page {
+        @apply flex flex-col justify-center items-center;
+    }
+
+    .section {
+        --section-padding: 0px var(--padding-m);
+    }
+}
+
+@media only screen and (min-width: 768.1px) {
+
+    .page {
+        display: grid;
+
+        max-width: 1100px;
+    }
+
+    .forgot,
+    .login,
+    .signup {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "panel section"
+        ;
+    }
+
+    .panel {
+        --panel-display: block;
+    }
+
+    .section {
+        padding-left: 0px;
+        padding-right: 0px;
+    }
+}
+
+@media only screen and (min-width: 1366px) {}
+
+/*#endregion*/

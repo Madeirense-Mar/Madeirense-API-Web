@@ -70,7 +70,7 @@ const {
     Routing
 } = AppSettings;
 
-const navigateOptions: NavigateOptions = { 
+const navigateOptions: NavigateOptions = {
     replace: true
 };
 //#endregion
@@ -86,7 +86,7 @@ function WelcomePage() {
     } = useProfile();
 
     const params = useParams();
-    
+
     const $selectRef = useRef<HTMLSelectElement | null>(null);
 
     const [confirmPassword, setConfirmPassword] = useState<string>("");
@@ -95,7 +95,7 @@ function WelcomePage() {
     const [showResetFlowMessage, setShowResetFlowMessage] = useState(true);
     const [requestingPasswordReset, setRequestingPasswordReset] = useState(false);
     //#endregion
-    
+
     //#region Variable declarations -----------------------
     const validations = {
         "password": [
@@ -142,13 +142,13 @@ function WelcomePage() {
         "className": resolveClassNames(styles.page, styles[type])
     };
     //#endregion
-    
+
     //#region Functions -----------------------------------
     function handleOAuthError(error: APIError<any>) {
         setError(new APIError(error));
     };
     //#endregion
-    
+
     //#region Effects -------------------------------------
     useEffect(() => {
         const $root = document.getElementById("root");
@@ -164,7 +164,7 @@ function WelcomePage() {
             $root.removeAttribute(Root$Enumerators.Attributes.Context.page);
         }
     }, []);
-    
+
     useEffect(() => {
         setShowResetFlowMessage(false);
     }, [type]);
@@ -195,58 +195,46 @@ function WelcomePage() {
                 }
             };
 
-            if (showResetFlowMessage) return <main {...$mainProps}>
-                <section className={styles.panel}>
-                </section>
-
-                <section className={resolveClassNames(styles.section, "gap-10")}>
-                    <header className="mr-auto">
-                        <h2 className="flex flex-row justify-start items-center gap-5">
-                            <AnchorButton to={`${Madeirense$Enumerators.Pages.App.Welcome}/${Welcome$Enumerators.Forms.login}`} shape="circle">
-                                <Icon name="ArrowLeft" />
-                            </AnchorButton>
-                        </h2>
-                    </header>
-
-                    <p className="text-3xl mr-auto">Se o teu e-mail existe, faremos o envio das próximos passos a seguir para a reposição da sua password.</p>
-
-                    <p className="text-3xl mr-auto">Até já!</p>
-                </section>
-            </main>
-
             return <main {...$mainProps}>
                 <section className={styles.panel}>
                 </section>
 
-                <section className={styles.section}>
+                <section className={resolveClassNames(styles.section, (showResetFlowMessage) ? "gap-10" : "")}>
                     <header className="mr-auto">
                         <h2 className="flex flex-row justify-start items-center gap-5">
-                            <AnchorButton to={`${Madeirense$Enumerators.Pages.App.Welcome}/${Welcome$Enumerators.Forms.login}`} shape="circle">
+                            <AnchorButton variant="secondary" to={`${Madeirense$Enumerators.Pages.App.Welcome}/${Welcome$Enumerators.Forms.login}`} shape="circle">
                                 <Icon name="ArrowLeft" />
                             </AnchorButton>
-                        </h2>
 
-                        <p>Deixe o seu email e faremos o envio das suas credenciais</p>
+                            {!showResetFlowMessage && <p>Deixe o seu email e faremos o envio das suas credenciais</p>}
+                        </h2>
                     </header>
 
-                    <form onSubmit={POST} autoComplete="on">
-                        <fieldset data-section={type} {...{ ...(state === "authenticating" ? { "data-disabled": "" } : {}) }}>
-                            <label htmlFor="email">E-mail</label>
+                    {(showResetFlowMessage)
+                        ? <>
+                            <p className="text-3xl mr-auto">Se o teu e-mail existe, faremos o envio das próximos passos a seguir para a reposição da sua password.</p>
 
-                            <input id="email" name="email" type="email" placeholder="oteuemail@provedor.com" required />
-                        </fieldset>
+                            <p className="text-3xl mr-auto">Até já!</p>
+                        </>
 
-                        {error && <div data-state="error" className="w-full text-center p-1">
-                            {error.message}
-                        </div>}
+                        : <form onSubmit={POST} autoComplete="on">
+                            <fieldset data-section={type} {...{ ...(state === "authenticating" ? { "data-disabled": "" } : {}) }}>
+                                <label htmlFor="email">E-mail</label>
 
-                        <Button type="submit" disabled={assertions.isLoading} className="mt-2 w-full">
-                            {(assertions.isLoading)
-                                ? <Icon name="Loading" className="animate-spin" />
-                                : "Entrar"
-                            }
-                        </Button>
-                    </form>
+                                <input id="email" name="email" type="email" placeholder="oteuemail@provedor.com" required />
+                            </fieldset>
+
+                            {error && <div data-state="error" className="w-full text-center p-1">
+                                {error.message}
+                            </div>}
+
+                            <Button type="submit" disabled={assertions.isLoading} className="mt-2 w-full">
+                                {(assertions.isLoading)
+                                    ? <Icon name="Loading" className="animate-spin" />
+                                    : "Entrar"
+                                }
+                            </Button>
+                        </form>}
                 </section>
             </main>
         }
@@ -277,30 +265,31 @@ function WelcomePage() {
                 </section>
 
                 <section className={styles.section}>
+                    <header>
+                        <h2>Bem-vindo/a ao Madeirense</h2>
+
+                        <p>O melhor da culinária Madeirense em Angola</p>
+                    </header>
+
                     <form onSubmit={POST} autoComplete="on">
-                        <header>
-                            <h2>Bem-vindo/a ao Madeirense</h2>
-
-                            <p>O melhor da culinária Madeirense em Angola</p>
-                        </header>
-
                         <fieldset data-section={type} {...{ ...(state === "authenticating" ? { "data-disabled": "" } : {}) }}>
                             <label htmlFor="email">
-                                E-mail
+                                <span>
+                                    E-mail
+                                </span>
 
                                 <input id="email" name="login" type="email" placeholder="oteuemail@provedor.com" required />
                             </label>
 
                             <label htmlFor="password">
-                                Password
+                                <span>
+                                    Password
+                                </span>
 
                                 <input id="password" type="password" name="login" placeholder="Password" required />
                             </label>
 
-                            <AnchorButton
-                                to={`${Madeirense$Enumerators.Pages.App.Welcome}/${Welcome$Enumerators.Forms.forgot}`}
-                                variant="text"
-                            >
+                            <AnchorButton className="ml-auto" to={`${Madeirense$Enumerators.Pages.App.Welcome}/${Welcome$Enumerators.Forms.forgot}`} variant="text">
                                 Esqueci-me...
                             </AnchorButton>
                         </fieldset>
@@ -319,19 +308,18 @@ function WelcomePage() {
                         <Link className="mx-auto" to={`${Madeirense$Enumerators.Pages.App.Welcome}/${Welcome$Enumerators.Forms.signup}`}>
                             Não tenho conta,
 
-                            <span className="font-bold italic">quero inscrever-me</span>
+                            <span className="font-bold italic ml-2">quero inscrever-me</span>
                         </Link>
-
                     </form>
+
+                    <span className={resolveClassNames(styles.message, "text-sm whitespace-nowrap")}>ou faça login com</span>
+
+                    <OAuthForm className={styles.oauth} onFailedAuthentication={handleOAuthError} />
                 </section>
-
-                <span className={resolveClassNames(styles.message, "text-sm whitespace-nowrap")}>ou faça login com</span>
-
-                <OAuthForm className={styles.oauth} onFailedAuthentication={handleOAuthError} />
             </main>
         }
         //#endregion
-        
+
         //#region Version: Signup
         case "signup": {
             async function POST(e: SubmitEvent<HTMLFormElement>) {
@@ -364,14 +352,17 @@ function WelcomePage() {
             };
 
             return <main {...$mainProps}>
+                <section className={styles.panel}>
+                </section>
+
                 <section className={styles.section}>
+                    <header>
+                        <h2>Bem-vindo/a ao Madeirense</h2>
+
+                        <p>Não se vai arrepender</p>
+                    </header>
+
                     <form onSubmit={POST} autoComplete="off">
-                        <header>
-                            <h2>Bem-vindo/a ao Madeirense</h2>
-
-                            <p>Não se vai arrepender</p>
-                        </header>
-
                         <fieldset data-section={`${type}-name`} className="w-full flex justify-start items-start gap-2" {...{ ...(state === "authenticating" ? { "data-disabled": "" } : {}) }}>
                             <label htmlFor="fname">
                                 <span>Primeiro nome</span>
@@ -463,11 +454,11 @@ function WelcomePage() {
                             Já tenho conta, quero entrar
                         </Link>
                     </form>
+
+                    <span className={resolveClassNames(styles.message, "text-sm whitespace-nowrap")}>ou registe-se com</span>
+
+                    <OAuthForm className={resolveClassNames(styles.oauth)} onFailedAuthentication={handleOAuthError} />
                 </section>
-
-                <span className={resolveClassNames(styles.message, "text-sm whitespace-nowrap")}>ou registe-se com</span>
-
-                <OAuthForm className={resolveClassNames(styles.oauth)} onFailedAuthentication={handleOAuthError} />
             </main>
         }
         //#endregion
