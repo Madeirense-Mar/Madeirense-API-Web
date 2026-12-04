@@ -44,7 +44,10 @@ class AuthenticationEndpoints extends BaseAPIAbstractEndpoint {
     async setCredentials(password: string, recoveryToken?: string) {
         let cachedData: cachedDataType = defaultCachedData;
 
-        if (recoveryToken) this.client.setToken({ recoveryToken });
+        if (recoveryToken) {
+            this.client.removeAuthenticationCredentials();
+            this.client.setToken({ recoveryToken });
+        }
         
         const response = await this.client.post<{ password: string }, boolean>('/auth/set-credentials', { password });
 

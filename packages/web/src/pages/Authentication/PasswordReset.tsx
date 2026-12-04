@@ -40,17 +40,16 @@ function PasswordResetPage() {
     //#region Hook and state declarations -----------------
     const navigate = useNavigate();
 
-    const [confirmPassword, setConfirmPassword] = useState<string>("");
     const [error, setError] = useState<Error | null>(null);
-    const [password, setPassword] = useState<string>("");
     const [registering, setRegistering] = useState(false);
     const [user, setUser] = useState<Users | null>(null);
 
+    const [password, setPassword] = useState<string>("");
+    const [confirmPassword, setConfirmPassword] = useState<string>("");
+    
     const [searchParams] = useSearchParams();
-
-    const token = searchParams.get(Madeirense$Enumerators.SearchQueries.token);
     //#endregion
-
+    
     //#region Variable declarations -----------------------
     const validations = {
         "password": [
@@ -81,25 +80,28 @@ function PasswordResetPage() {
             registering
         ].includes(true)
     };
+
+    const token = searchParams.get(Madeirense$Enumerators.SearchQueries.token);
     //#endregion
 
     //#region Functions -----------------------------------
     async function POST(e: any) {
         e.preventDefault();
-
-        if (!token)
-            return null;
-
+        
         const $formData = new FormData(e.target as HTMLFormElement);
 
         setError(null);
-        setRegistering(true);
-
+        
         try {
-            await authenticationAPI.setCredentials( $formData.get("password") as string, token);
+            if (!token)
+                throw new Error("O token de validação deve ser enviado com o pedido");
+            
+            setRegistering(true);
+            
+            await authenticationAPI.setCredentials($formData.get("password") as string, token);
         } catch (error) {
             setError(new Error((error as Error).message));
-
+        } finally {
             setRegistering(false);
         }
     };
@@ -125,11 +127,10 @@ function PasswordResetPage() {
         if (!token || user !== null)
             return;
 
-        authenticationAPI.validateResetToken({ token })
+        authenticationAPI
+            .validateResetToken({ token })
             .then(setUser)
-            .catch(error => {
-
-            });
+            .catch(setError);
     }, [token, user]);
     //#endregion
 
@@ -157,12 +158,12 @@ function PasswordResetPage() {
                                 name="password"
                                 placeholder="Password"
                                 onChange={({ target }) => setPassword(target.value)}
-                                data-state={password === "" ? "idle" : validations["password"].every(({ validation }) => validation) ? "valid" : "error"}
+                                {...{...(password === "") ? {} : { "data-state": validations["password"].every(({ validation }) => validation) ? "valid" : "error" }}}
                                 required
                             />
 
                             <ul className="mb-2">
-                                {validations["password"].map(({ label, validation }) => <li key={label} data-state={password === "" ? "idle" : validation ? "valid" : "error"}>
+                                {validations["password"].map(({ label, validation }) => <li key={label} {...{...(password === "") ? {} : { "data-state": validation ? "valid" : "error" }}}>
                                     {`> ${label}`}
                                 </li>)}
                             </ul>
@@ -175,12 +176,12 @@ function PasswordResetPage() {
                                 name="password-2"
                                 placeholder="Confirmar password"
                                 onChange={({ target }) => setConfirmPassword(target.value)}
-                                data-state={confirmPassword === "" ? "idle" : validations["confirmPassword"].every(({ validation }) => validation) ? "valid" : "error"}
+                                {...{...(confirmPassword === "") ? {} : { "data-state": validations["confirmPassword"].every(({ validation }) => validation) ? "valid" : "error" }}}
                                 required
                             />
 
                             <ul>
-                                {validations["confirmPassword"].map(({ label, validation }) => <li key={label} data-state={confirmPassword === "" ? "idle" : validation ? "valid" : "error"}>
+                                {validations["confirmPassword"].map(({ label, validation }) => <li key={label} {...{...(confirmPassword === "") ? {} : { "data-state": validation ? "valid" : "error" }}}>
                                     {`> ${label}`}
                                 </li>)}
                             </ul>
@@ -191,7 +192,7 @@ function PasswordResetPage() {
                         </div>}
 
                         <Button type="submit" disabled={assertions.isSubmitDisabled} className="mt-5 w-full" variant="primary">
-                            {registering ? <Icon name="Loading" className="animate-spin" /> : "Registar"}
+                            {registering ? <Icon name="Loading" className="animate-spin" /> : "Repor"}
                         </Button>
                     </form>
                 </section>

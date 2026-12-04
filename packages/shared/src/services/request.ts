@@ -1,19 +1,19 @@
 import {
     DEFAULT_API_CLIENT_DEBUG_OPTIONS
-} from '../utilities/constants.js';
+} from "../utilities/constants.js";
 
-import { which } from '../utilities/functions.js';
+import { which } from "../utilities/functions.js";
 
-import { APIError } from './error.js';
+import { APIError } from "./error.js";
 
-import type { valuePair } from 'types';
+import type { valuePair } from "types";
 
 import type {
     API$Types,
     authenticationCredentialsType,
     serviceConstructorOptionsType,
     tokenObjectType,
-} from './types.js';
+} from "./types.js";
 
 // ***************************************************************************************************************
 
@@ -54,7 +54,7 @@ export type APIServiceConstructorType = serviceConstructorOptionsType<{
  * 
  * ## Overview
  * 
- * This class is responsible for performing web requests, it achieves this by using the `fetch` API. it's meant to be a lightweight and flexible abstraction for API client construction use.
+ * This class is responsible for performing web requests, it achieves this by using the `fetch` API. it"s meant to be a lightweight and flexible abstraction for API client construction use.
  * 
  * On instantiation, a class object is created with a {@link baseURL}, this is added as a prefix to every subsequent request. That is to say, if the base URL is `https://www.somedomain.com/api/v1` then every `endpoint` request sent with this class will be appended to iPayload, _i.e.: a normal `GET` to the endpoint `/posts` request will be sent to `https://www.somedomain.com/api/v1/post`_.
  * 
@@ -91,9 +91,11 @@ export class ClientRequestService {
 
         this.DEBUG = {
             ...DEBUG,
+            // TODO: Assign the default value of `true` when the `all` option is toggled
+            // TODO: Assign the default value of `true` when applicable when the `request` option is toggled
             logs: {
                 ...DEFAULT_API_CLIENT_DEBUG_OPTIONS.logs,
-                ...DEBUG.logs
+                ...DEBUG.logs,
             }
         };
 
@@ -140,37 +142,42 @@ export class ClientRequestService {
 
     getBaseURL = () => this.baseURL;
 
-    private getHeaders(customHeaders: Record<string, string> = {}): Record<string, string> {
-        const headers: Record<string, string> = {
-            'Content-Type': 'application/json',
+    private getHeaders(inputHeaders: Record<string, string> = {}): Record<string, string> {
+        const headers = {
+            "Content-Type": "application/json",
+            "Authorization": (() => {
+                if (this.credentials) return `Basic ${btoa(`${this.credentials.email}:${this.credentials.password}`)}`;
+
+                const token = which(
+                    this.recoveryToken,
+                    this.refreshToken,
+                    this.sessionToken
+                );
+
+                if (token) return `Bearer ${token}`;
+
+                return "";
+            })(),
             ...this.defaultHeaders,
-            ...customHeaders,
-        };
-
-        if (this.credentials) {
-            headers.Authorization = `Basic ${btoa(`${this.credentials.email}:${this.credentials.password}`)}`;
+            ...inputHeaders
         }
 
-        const token = which(
-            this.recoveryToken,
-            this.refreshToken,
-            this.sessionToken
-        );
-
-        if (!token) {
-            headers.Authorization = `Bearer ${token}`;
-        }
+        if (this.DEBUG.logs?.request_headers) console.log(headers);
 
         return headers;
+    }
+
+    removeAuthenticationCredentials(): void {
+        this.credentials = null;
     }
 
     setAuthenticationCredentials(credentials: authenticationCredentialsType): void {
         this.credentials = credentials;
     }
 
-    setToken({ 
+    setToken({
         recoveryToken,
-        refreshToken, 
+        refreshToken,
         sessionToken
     }: Partial<tokenObjectType> = {}): void {
         this.recoveryToken = recoveryToken ?? null;
@@ -186,23 +193,28 @@ export class ClientRequestService {
 
         if (this.DEBUG.logs?.url) console.log({ url });
 
-        const { headers: defaultHeaders, ...o } = options;
+        const { 
+            headers: inputHeaders, 
+            ...o
+        } = options;
 
         const config: RequestInit = {
-            credentials: 'include',
-            headers: this.getHeaders(defaultHeaders as Record<string, string>),
+            credentials: "include",
+            headers: this.getHeaders(inputHeaders as Record<string, string>),
             ...o,
         };
+
+        if (this.DEBUG.logs?.request_configurations) console.log(config);
 
         const response = await fetch(url, config);
         if (this.DEBUG.logs?.response) console.log({ response });
 
-        const contentType = response.headers.get('content-type') ?? "";
+        const contentType = response.headers.get("content-type") ?? "";
 
         let responseData: any;
 
         switch (true) {
-            case (contentType.includes('application/json')):
+            case (contentType.includes("application/json")):
                 responseData = {
                     ...(await response.json() as object),
                     httpStatus: response.status
@@ -210,7 +222,7 @@ export class ClientRequestService {
 
                 break;
 
-            case (contentType.includes('text/xml')):
+            case (contentType.includes("text/xml")):
                 responseData = {
                     data: await response.text(),
                     httpStatus: response.status,
@@ -239,7 +251,7 @@ export class ClientRequestService {
                 {
                     message: responseData.message || `HTTP ${response.status}: ${response.statusText}`,
                     method: options.method || this.httpMethod,
-                    code: responseData?.code || 'HTTP_ERROR',
+                    code: responseData?.code || "HTTP_ERROR",
                     status: response.status,
                     endpoint,
                 },
@@ -259,7 +271,7 @@ export class ClientRequestService {
      * Deletes a resource at the supplied URL.
      * 
      * @param {string} endpoint The endpoint location of the resource appended to the {@link baseURL}.
-     * @param {RequestInit} [options] Configuration object for the request. For more information check {@link https://developer.mozilla.org/en-US/docs/Web/API/RequestInit | MDN's fetch `RequestInit` options documentation. }
+     * @param {RequestInit} [options] Configuration object for the request. For more information check {@link https://developer.mozilla.org/en-US/docs/Web/API/RequestInit | MDN"s fetch `RequestInit` options documentation. }
      * @returns {API$Types.response} The supplied `data` and {@link API$Types.response.code | `API$Types.response.code` } types respectively.
      * 
      * ---
@@ -290,7 +302,7 @@ export class ClientRequestService {
      * @param {string} endpoint The endpoint location of the resource appended to the {@link baseURL}.
      * @param {Object} [params] Query parameters applied to the `GET` request.
      * @param {(string | string[])} params.key The `key` property corresponds to any query property expected by your API$Types.
-     * @param {RequestInit} [options] Configuration object for the request. For more information check {@link https://developer.mozilla.org/en-US/docs/Web/API/RequestInit | MDN's fetch `RequestInit` options documentation. }
+     * @param {RequestInit} [options] Configuration object for the request. For more information check {@link https://developer.mozilla.org/en-US/docs/Web/API/RequestInit | MDN"s fetch `RequestInit` options documentation. }
      * @returns {API$Types.response} The supplied `data` and {@link API$Types.response.code | `API$Types.response.code` } types respectively.
      * 
      * ---
@@ -298,8 +310,8 @@ export class ClientRequestService {
      * @see {@link API$Types.response | For more information check the api response definition.}
      */
     async get<ResponseData, ErrorCode extends string = "">(
-        endpoint: string, 
-        params: Record<string, (string | string[])> = {}, 
+        endpoint: string,
+        params: Record<string, (string | string[])> = {},
         options: RequestInit = {}
     ): Promise<API$Types.response<ResponseData, ErrorCode>> {
         this.httpMethod = "GET";
@@ -320,7 +332,7 @@ export class ClientRequestService {
      * 
      * @param {string} endpoint The endpoint location of the resource appended to the {@link baseURL}.
      * @param {*} data The content payload being sent to the server.
-     * @param {RequestInit} [options] Configuration object for the request. For more information check {@link https://developer.mozilla.org/en-US/docs/Web/API/RequestInit | MDN's fetch `RequestInit` options documentation. }
+     * @param {RequestInit} [options] Configuration object for the request. For more information check {@link https://developer.mozilla.org/en-US/docs/Web/API/RequestInit | MDN"s fetch `RequestInit` options documentation. }
      * @returns {API$Types.response} The supplied `data` and {@link API$Types.response.code | `API$Types.response.code` } types respectively.
      * 
      * ---
@@ -351,7 +363,7 @@ export class ClientRequestService {
      * 
      * @param {string} endpoint The endpoint location of the resource appended to the {@link baseURL}.
      * @param {*} data The content payload being sent to the server.
-     * @param {RequestInit} [options] Configuration object for the request. For more information check {@link https://developer.mozilla.org/en-US/docs/Web/API/RequestInit | MDN's fetch `RequestInit` options documentation. }
+     * @param {RequestInit} [options] Configuration object for the request. For more information check {@link https://developer.mozilla.org/en-US/docs/Web/API/RequestInit | MDN"s fetch `RequestInit` options documentation. }
      * @returns {API$Types.response} The supplied `data` and {@link API$Types.response.code | `API$Types.response.code` } types respectively.
      * 
      * ---
@@ -382,7 +394,7 @@ export class ClientRequestService {
      * 
      * @param {string} endpoint The endpoint location of the resource appended to the {@link baseURL}.
      * @param {*} data The content payload being sent to the server.
-     * @param {RequestInit} [options] Configuration object for the request. For more information check {@link https://developer.mozilla.org/en-US/docs/Web/API/RequestInit | MDN's fetch `RequestInit` options documentation. }
+     * @param {RequestInit} [options] Configuration object for the request. For more information check {@link https://developer.mozilla.org/en-US/docs/Web/API/RequestInit | MDN"s fetch `RequestInit` options documentation. }
      * @returns {API$Types.response} The supplied `data` and {@link API$Types.response.code | `API$Types.response.code` } types respectively. For more information check the {@link API$Types.response}.
      */
     async put<Payload, ResponseData, ErrorCode extends string = "">(

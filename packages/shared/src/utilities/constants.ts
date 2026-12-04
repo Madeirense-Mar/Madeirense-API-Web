@@ -47,7 +47,11 @@ const AVG_TIME = 20 as const;
 
 export const DEFAULT_API_CLIENT_DEBUG_OPTIONS: Readonly<API$Types.debugOptions> = {
 	logs: {
+        all: false,
 		error: false,
+        request: false,
+        request_configurations: false,
+        request_headers: false,
 		response: false,
 		url: false
 	}

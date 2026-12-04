@@ -20,10 +20,13 @@ export namespace API$Enumerators {
     }
 
     export enum LogEntries {
+        "all" = "all",
         "error" = "error",
         "request" = "request",
+        "request_headers" = "request_headers",
+        "request_configurations" = "request_configurations",
         "response" = "response",
-        "url" = "url"
+        "url" = "url",
     }
 
     export enum Platforms {
