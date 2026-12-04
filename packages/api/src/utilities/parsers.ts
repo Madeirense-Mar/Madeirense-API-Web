@@ -15,23 +15,44 @@ export const parseTokensFromRequest = (req: Request): tokenObjectType => {
 
     let [recoveryToken, refreshToken, sessionToken] = ['', '', ''];
 
+    const bearerToken = req.headers['authorization'];
+
     switch (platform) {
         case 'mobile':
         case 'service':
-            recoveryToken = "";
-            refreshToken = "";
+            switch (true) {
+                case (req.url.endsWith('/set-credentials')):
+                    recoveryToken = !bearerToken ? '' : (bearerToken.split(' ')[1] as string);
+                    refreshToken = '';
+                    sessionToken = '';
 
-            const token = req.headers["authorization"];
-            sessionToken = !token ? "" : (token.split(" ")[1] as string);
+                    break;
+
+                default:
+                    recoveryToken = '';
+                    refreshToken = '';
+                    sessionToken = !bearerToken ? '' : (bearerToken.split(' ')[1] as string);
+                    break;
+            }
 
             break;
 
         default:
-            ({
-                recoveryToken = '',
-                refreshToken = '',
-                sessionToken = '',
-            } = parseJWTTokensFromHeaderCookies((req.headers.cookie ?? '')));
+            switch (true) {
+                case (req.url.endsWith('/set-credentials')):
+                    recoveryToken = !bearerToken ? '' : (bearerToken.split(' ')[1] as string);
+                    refreshToken = '';
+                    sessionToken = '';
+                    break;
+
+                default:
+                    ({
+                        recoveryToken = '',
+                        refreshToken = '',
+                        sessionToken = '',
+                    } = parseJWTTokensFromHeaderCookies((req.headers.cookie ?? '')));
+                    break;
+            }
 
             break;
     }
