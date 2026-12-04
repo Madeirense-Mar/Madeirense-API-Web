@@ -366,9 +366,11 @@ export const setCredentials = async (
     try {
         if (!req.user) throw new Error(Messages.INACTIVE_SESSION);
 
-        await prisma.credentials.create({
-            data: {
+        await prisma.credentials.update({
+            where: {
                 email: req.user.email,
+            },
+            data: {
                 hash: encryptPassword(req.body.password)
             },
             select: {
