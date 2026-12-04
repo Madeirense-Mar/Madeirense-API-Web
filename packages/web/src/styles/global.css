@@ -248,7 +248,7 @@ main {
     overflow-x: hidden;
     overflow-y: auto;
 
-    height: auto;
+    height: var(--main-height, auto);
     width: var(--main-width, var(--main-base-width));
 
     padding-bottom: var(--main-padding-y, var(--container-padding-s));
@@ -283,7 +283,7 @@ div[data-type="thumbnail"] {
 
 /*#endregion*/
 
-/*#region Media =========================================== */
+/*#region Media ----------------------------------------------------- */
 @media only screen and (min-width: 344px) {
     body>#root>footer,
     body>#root>main {

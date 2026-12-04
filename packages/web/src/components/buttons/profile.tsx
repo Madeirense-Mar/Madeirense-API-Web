@@ -44,7 +44,7 @@ import type {
 
 // ***************************************************************************************************************
 
-//#region Interfaces and types ------------------------
+//#region Interfaces and types ----------------------------
 interface IPropTypes extends Omit<IButtonPropTypes, ("variant" | "shape")> {
     enableUpload?: boolean;
     src?: string;

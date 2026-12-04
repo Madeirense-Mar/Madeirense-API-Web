@@ -1,3 +1,4 @@
+//#region Imports -----------------------------------------
 import {
     useEffect,
     useRef,
@@ -22,14 +23,15 @@ import {
 } from "@Madeirense/shared";
 
 import AppSettings from "settings";
-
-import {
-    selectPhoneCode
-} from "components/utilities/DOM";
+import MXP$App from "configurations";
 
 import {
     useProfile
 } from "contexts/Profile";
+
+import {
+    selectPhoneCode
+} from "components/utilities/DOM";
 
 import Button from "components/buttons";
 import AnchorButton from "components/buttons/anchor";
@@ -51,25 +53,30 @@ import {
 import styles from "./Welcome.module.css";
 
 import "./Welcome.css";
-import MXP$App from "configurations";
+//#endregion
 
 // ***************************************************************************************************************
 
+//#region Interfaces and types ------------------------
 type formType = keyof typeof Welcome$Enumerators.Forms;
+//#endregion
 
+//#region Default variables ---------------------------
 const {
     authentication: authenticationAPI
 } = MXP$App.Base.Business.endpoints;
 
+const {
+    Routing
+} = AppSettings;
+
+const navigateOptions: NavigateOptions = { 
+    replace: true
+};
+//#endregion
+
 function WelcomePage() {
-    const {
-        Routing
-    } = AppSettings;
-
-    const navigateOptions: NavigateOptions = { replace: true };
-
-    const $selectRef = useRef<HTMLSelectElement | null>(null);
-
+    //#region Hooks and state declarations ----------------
     const navigate = useNavigate();
 
     const {
@@ -79,38 +86,17 @@ function WelcomePage() {
     } = useProfile();
 
     const params = useParams();
-
-    const type = (params[Page$Enumerators.Parameters.type] || "login") as formType;
+    
+    const $selectRef = useRef<HTMLSelectElement | null>(null);
 
     const [confirmPassword, setConfirmPassword] = useState<string>("");
     const [error, setError] = useState<Error | null>(null);
     const [password, setPassword] = useState<string>("");
     const [showResetFlowMessage, setShowResetFlowMessage] = useState(true);
     const [requestingPasswordReset, setRequestingPasswordReset] = useState(false);
-
-    function handleOAuthError(error: APIError<any>) {
-        setError(new APIError(error));
-    };
-
-    useEffect(() => {
-        const $root = document.getElementById("root");
-
-        if (!$root) return;
-
-        $root.setAttribute(
-            Root$Enumerators.Attributes.Context.page,
-            Root$Enumerators.Attributes.Pages.welcome
-        );
-
-        return () => {
-            $root.removeAttribute(Root$Enumerators.Attributes.Context.page);
-        }
-    }, []);
-
-    useEffect(() => {
-        setShowResetFlowMessage(false);
-    }, [type]);
-
+    //#endregion
+    
+    //#region Variable declarations -----------------------
     const validations = {
         "password": [
             {
@@ -134,6 +120,8 @@ function WelcomePage() {
         ]
     };
 
+    const type = (params[Page$Enumerators.Parameters.type] || "login") as formType;
+
     const assertions = {
         "arePasswordsValid": (type === "login") ? true : (
             validations["password"].every(({ validation }) => validation) &&
@@ -153,8 +141,38 @@ function WelcomePage() {
     const $mainProps = {
         "className": resolveClassNames(styles.page, styles[type])
     };
+    //#endregion
+    
+    //#region Functions -----------------------------------
+    function handleOAuthError(error: APIError<any>) {
+        setError(new APIError(error));
+    };
+    //#endregion
+    
+    //#region Effects -------------------------------------
+    useEffect(() => {
+        const $root = document.getElementById("root");
 
+        if (!$root) return;
+
+        $root.setAttribute(
+            Root$Enumerators.Attributes.Context.page,
+            Root$Enumerators.Attributes.Pages.welcome
+        );
+
+        return () => {
+            $root.removeAttribute(Root$Enumerators.Attributes.Context.page);
+        }
+    }, []);
+    
+    useEffect(() => {
+        setShowResetFlowMessage(false);
+    }, [type]);
+    //#endregion
+
+    //#region DOM -----------------------------------------
     switch (type as formType) {
+        //#region Version: Forgot
         case "forgot": {
             async function POST(e: SubmitEvent<HTMLFormElement>) {
                 e.preventDefault();
@@ -178,7 +196,7 @@ function WelcomePage() {
             };
 
             if (showResetFlowMessage) return <main {...$mainProps}>
-                <section className={resolveClassNames(styles.panel)}>
+                <section className={styles.panel}>
                 </section>
 
                 <section className={resolveClassNames(styles.section, "gap-10")}>
@@ -197,10 +215,10 @@ function WelcomePage() {
             </main>
 
             return <main {...$mainProps}>
-                <section className={resolveClassNames(styles.panel)}>
+                <section className={styles.panel}>
                 </section>
 
-                <section className={resolveClassNames(styles.section)}>
+                <section className={styles.section}>
                     <header className="mr-auto">
                         <h2 className="flex flex-row justify-start items-center gap-5">
                             <AnchorButton to={`${Madeirense$Enumerators.Pages.App.Welcome}/${Welcome$Enumerators.Forms.login}`} shape="circle">
@@ -232,7 +250,9 @@ function WelcomePage() {
                 </section>
             </main>
         }
+        //#endregion
 
+        //#region Version: Login
         case "login": {
             async function POST(e: SubmitEvent<HTMLFormElement>) {
                 e.preventDefault();
@@ -253,10 +273,10 @@ function WelcomePage() {
             };
 
             return <main {...$mainProps}>
-                <section className={resolveClassNames(styles.panel)}>
+                <section className={styles.panel}>
                 </section>
 
-                <section className={resolveClassNames(styles.section, "flex flex-row justify-center items-center")}>
+                <section className={styles.section}>
                     <form onSubmit={POST} autoComplete="on">
                         <header>
                             <h2>Bem-vindo/a ao Madeirense</h2>
@@ -307,10 +327,12 @@ function WelcomePage() {
 
                 <span className={resolveClassNames(styles.message, "text-sm whitespace-nowrap")}>ou faça login com</span>
 
-                <OAuthForm className={resolveClassNames(styles.oauth)} onFailedAuthentication={handleOAuthError} />
+                <OAuthForm className={styles.oauth} onFailedAuthentication={handleOAuthError} />
             </main>
         }
-
+        //#endregion
+        
+        //#region Version: Signup
         case "signup": {
             async function POST(e: SubmitEvent<HTMLFormElement>) {
                 e.preventDefault();
@@ -342,7 +364,7 @@ function WelcomePage() {
             };
 
             return <main {...$mainProps}>
-                <section className={resolveClassNames(styles.section, "flex flex-row justify-center items-center")}>
+                <section className={styles.section}>
                     <form onSubmit={POST} autoComplete="off">
                         <header>
                             <h2>Bem-vindo/a ao Madeirense</h2>
@@ -448,7 +470,9 @@ function WelcomePage() {
                 <OAuthForm className={resolveClassNames(styles.oauth)} onFailedAuthentication={handleOAuthError} />
             </main>
         }
+        //#endregion
     }
+    //#endregion
 };
 
 export default WelcomePage;
